@@ -605,7 +605,7 @@ extract_selective() {
 				for pattern in "${glob_patterns[@]}"; do
 					local tar_err
 					if ! tar_err=$(tar "$flag" "$archive_path" -C "$extract_dir" --wildcards "$pattern" 2>&1); then
-						if echo "$tar_err" | grep -qF "Not found in archive"; then
+						if [[ $tar_err == *"Not found in archive"* ]]; then
 							log "INFO" "No entries matched glob pattern (skipping): $pattern"
 						else
 							log "ERROR" "Failed to extract glob pattern from archive: $pattern"
@@ -725,7 +725,7 @@ install_binaries() {
 					log "WARN" "Already exists, overwriting: $dest_dir/$item_name"
 					rm -rf "${dest_dir:?}/$item_name"
 				fi
-				if ! cp -r "$match" "$dest_dir/$item_name"; then
+				if ! cp -R "$match" "$dest_dir/$item_name"; then
 					log "ERROR" "Failed to copy directory: $match -> $dest_dir/$item_name"
 					exit 5
 				fi

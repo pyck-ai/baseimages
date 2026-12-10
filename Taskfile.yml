@@ -44,7 +44,7 @@ tasks:
   shellcheck:
     desc: Run shellcheck over the tracked shell scripts, from a container so CI and a laptop agree (needs docker)
     cmds:
-      - git ls-files -z '*.sh' | xargs -0 docker run --rm -v "$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:stable
+      - git ls-files -z '*.sh' | xargs -0 docker run --rm -v "$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:v0.12.0
 
   markdownlint:
     desc: Lint the tracked Markdown files (rules in .markdownlint-cli2.yaml)
