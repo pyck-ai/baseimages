@@ -67,6 +67,7 @@ The complete developer-tooling set, each copied in from its dedicated image on t
 | [Claude Code](https://claude.ai/code) | `claude` | ✅ | ✅ | Binary copied from the `agent` image, `CLAUDE_VERSION` in `buildargs.conf` |
 | [opencode](https://opencode.ai) | `opencode` | ✅ | ✅ | Binary copied from the `agent` image, `OPENCODE_VERSION` in `buildargs.conf` |
 | [pi](https://github.com/earendil-works/pi) | `pi` | ✅ | ✅ | Its own `bun add -g` install (see [Notes](#notes)), `PI_VERSION` in `buildargs.conf` |
+| [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) | `markdownlint-cli2` | ✅ | ✅ | Its own `bun add -g` install like pi (see [Notes](#notes)), `MARKDOWNLINT_CLI2_VERSION` in `buildargs.conf`; lints Markdown, here because pyck-ai/github-runner builds on this image |
 | [Rover](https://www.apollographql.com/docs/rover/) | `rover` | ❌ ¹ | ✅ | Binary copied from the `rover` image, `ROVER_VERSION` in `buildargs.conf` |
 | [Python](https://www.python.org) (+ [uv](https://github.com/astral-sh/uv), [Ruff](https://github.com/astral-sh/ruff)) | `python`, `uv`, `uvx`, `ruff` | ✅ | ✅ | Copied from the `python` image, `PYTHON_VERSION` / `UV_VERSION` / `RUFF_VERSION` in `buildargs.conf` |
 | [ghalint](https://github.com/suzuki-shunsuke/ghalint) | `ghalint` | ✅ | ✅ | GitHub release, `GHALINT_VERSION` in `buildargs.conf`; checks GitHub Actions workflows, here because pyck-ai/github-runner builds on this image |
@@ -139,6 +140,7 @@ docker run --rm \
 - **Claude on Alpine**: Uses the musl build with a `posix_getdents` shim (`LD_PRELOAD=/usr/local/lib/claude_fix.so`). This is the same approach as the `agent` image.
 - **Claude on Debian**: Uses the native glibc build — no `LD_PRELOAD` shim needed.
 - **pi**: A JavaScript CLI installed with its own `bun add -g` under `/bun` (copying it from the `agent` image would clash with the Bun install taken from the `typescript` image). Its binary is a `#!/usr/bin/env node` script, so `node` is symlinked to `bun` (which runs it in Node-compatibility mode); no separate Node.js runtime is installed.
+- **markdownlint-cli2**: Installed the same way as pi (its own `bun add -g` under `/bun`, symlinked into `/usr/local/bin`) and run by Bun through the `node` symlink.
 
 ## Build
 

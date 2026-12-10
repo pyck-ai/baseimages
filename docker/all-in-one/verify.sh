@@ -84,7 +84,7 @@ else
     bad "PATH contains /bun/bin"
 fi
 
-check_cmd go gofmt dlv golangci-lint gotestsum go-arch-lint bun bunx node pi claude opencode python python3 pip uv uvx ruff ghalint gitleaks
+check_cmd go gofmt dlv golangci-lint gotestsum go-arch-lint bun bunx node pi claude opencode python python3 pip uv uvx ruff ghalint gitleaks markdownlint-cli2
 
 check_version "go version"         "go$GOLANG_VERSION"
 check_version "bun --version"      "$BUN_VERSION"
@@ -94,6 +94,7 @@ check_version "bunx"               "Usage: bunx"
 check_version "claude --version"   "$CLAUDE_VERSION"
 check_version "opencode --version" "$OPENCODE_VERSION"
 check_version "pi --version"       "$PI_VERSION"
+check_version "markdownlint-cli2 --help" "markdownlint-cli2 v$MARKDOWNLINT_CLI2_VERSION"
 check_version "python --version"   "$PYTHON_VERSION"
 check_version "uv --version"       "$UV_VERSION"
 check_version "ruff --version"     "$RUFF_VERSION"

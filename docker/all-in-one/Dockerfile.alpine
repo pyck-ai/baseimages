@@ -107,6 +107,17 @@ RUN bun add -g --ignore-scripts "@earendil-works/pi-coding-agent@${PI_VERSION}" 
 USER root
 RUN ln -s /bun/bin/pi /usr/local/bin/
 
+# markdownlint-cli2 lints Markdown. Installed like pi (a Bun global install that
+# runs under the node symlink) so pyck-ai/github-runner, which builds on this
+# image, has it on PATH.
+ARG MARKDOWNLINT_CLI2_VERSION
+USER nonroot
+RUN bun add -g --ignore-scripts "markdownlint-cli2@${MARKDOWNLINT_CLI2_VERSION}" &&\
+    markdownlint-cli2 --help | grep -qF "markdownlint-cli2 v${MARKDOWNLINT_CLI2_VERSION}"
+
+USER root
+RUN ln -s /bun/bin/markdownlint-cli2 /usr/local/bin/
+
 #===============================================================================
 # PYTHON (uv + Ruff)
 #===============================================================================

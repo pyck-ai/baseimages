@@ -42,7 +42,6 @@ RUN --mount=type=cache,id=apt-cache,target=/var/cache/apt/,sharing=locked\
         rclone\
         ripgrep\
         rsync\
-        shellcheck\
         sqlite3\
         tar\
         tzdata\
@@ -152,6 +151,28 @@ RUN --mount=type=cache,id=downloads,target=/var/cache/downloads,sharing=shared\
     --post-install "mv /usr/local/bin/sops-v{version}.linux.{arch} /usr/local/bin/sops"\
     --verify "sops --version | grep -qF '{version}'"
 
+# shellcheck lints shell scripts. Installed here instead of from the distro so
+# one version is on PATH in both variants and in every image built on base
+# (such as pyck-ai/github-runner). The release ships static binaries, so one
+# archive serves Alpine (musl) and Debian. It has no checksums file, so the
+# checksum comes from the GitHub releases-by-tag API: each asset carries a
+# `digest` ("sha256:...") field, which --checksum-jq rewrites into a
+# "<sha256>  <name>" line. A Renovate bump of SHELLCHECK_VERSION then needs no
+# hand-kept hash.
+FROM base AS shellcheck
+ARG TARGETPLATFORM TARGETARCH SHELLCHECK_VERSION
+RUN --mount=type=cache,id=downloads,target=/var/cache/downloads,sharing=shared\
+    download.sh\
+    --var "version=${SHELLCHECK_VERSION}"\
+    --platform-arch "linux/amd64=x86_64"\
+    --platform-arch "linux/arm64=aarch64"\
+    --url "https://github.com/koalaman/shellcheck/releases/download/v{version}/shellcheck-v{version}.linux.{arch}.tar.xz"\
+    --checksum-url "https://api.github.com/repos/koalaman/shellcheck/releases/tags/v{version}"\
+    --checksum-jq '.assets[] | select(.name == "shellcheck-v{version}.linux.{arch}.tar.xz") | (.digest | sub("sha256:"; "")) + "  " + .name'\
+    --install-paths "shellcheck-v{version}/shellcheck"\
+    --install-to "/usr/local/bin/"\
+    --verify "shellcheck --version | grep -qF 'version: {version}'"
+
 FROM base AS watchexec
 ARG TARGETPLATFORM TARGETARCH WATCHEXEC_VERSION
 RUN --mount=type=cache,id=downloads,target=/var/cache/downloads,sharing=shared\
@@ -179,6 +200,7 @@ COPY --from=helm /usr/local/bin/helm /usr/local/bin/
 COPY --from=kubectl /usr/local/bin/kubectl /usr/local/bin/
 COPY --from=kustomize /usr/local/bin/kustomize /usr/local/bin/
 COPY --from=sops /usr/local/bin/sops /usr/local/bin/
+COPY --from=shellcheck /usr/local/bin/shellcheck /usr/local/bin/
 COPY --from=watchexec /usr/local/bin/watchexec /usr/local/bin/
 
 RUN git config --system --add safe.directory "*"

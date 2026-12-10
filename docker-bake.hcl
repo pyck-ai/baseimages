@@ -20,6 +20,8 @@ variable "CLAUDE_VERSION" {}
 variable "OPENCODE_VERSION" {}
 variable "PI_VERSION" {}
 variable "BUN_VERSION" {}
+variable "SHELLCHECK_VERSION" {}
+variable "MARKDOWNLINT_CLI2_VERSION" {}
 variable "PYTHON_VERSION" {}
 variable "ROVER_VERSION" {}
 variable "POSTGRESQL_VERSION" {}

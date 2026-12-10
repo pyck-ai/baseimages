@@ -63,7 +63,6 @@ Both variants provide the same set of tools and conventions so downstream images
 | rclone | `rclone` | `rclone` | Cloud storage sync |
 | ripgrep | `ripgrep` | `ripgrep` | Fast recursive search |
 | rsync | `rsync` | `rsync` | File sync |
-| shellcheck | `shellcheck` | `shellcheck` | Shell script linting |
 | SQLite | `sqlite` | `sqlite3` | Local DB inspection — Alpine's package is named `sqlite` but Debian's is `sqlite3`; both provide the `sqlite3` command |
 | tar | `tar` | `tar` | Archive tool |
 | tzdata | `tzdata` | `tzdata` | Timezone database |
@@ -83,6 +82,7 @@ Both variants provide the same set of tools and conventions so downstream images
 | [Helm](https://helm.sh) | `helm` | ✅ | ✅ | upstream release, `HELM_VERSION` |
 | [kubectl](https://kubernetes.io/docs/reference/kubectl/) | `kubectl` | ✅ | ✅ | dl.k8s.io release, `KUBECTL_VERSION` |
 | [kustomize](https://kustomize.io) | `kustomize` | ✅ | ✅ | GitHub release, `KUSTOMIZE_VERSION` |
+| [shellcheck](https://github.com/koalaman/shellcheck) | `shellcheck` | ✅ | ✅ | GitHub release (static binary, checksum from the release API), `SHELLCHECK_VERSION`; not the distro package, so both variants and every image built on them carry one version |
 | [SOPS](https://github.com/getsops/sops) | `sops` | ✅ | ✅ | GitHub release, `SOPS_VERSION` |
 | [watchexec](https://github.com/watchexec/watchexec) | `watchexec` | ✅ | ✅ | GitHub release, `WATCHEXEC_VERSION` |
 
