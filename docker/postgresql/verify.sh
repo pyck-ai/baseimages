@@ -1,24 +1,35 @@
 #!/bin/sh
 # Verifies the assembled postgresql image, run INSIDE the image as its
-# default user, no overlay needed. Unlike docker/static and docker/valkey
-# (which ship no shell at all), this image ships a real /bin/sh so
-# docker-entrypoint.sh has something to interpret its own shebang with; the
-# busybox applets it carries are an exact, enumerated list — id/mktemp/rm
-# for the entrypoint, plus printenv/grep/cat/kill/sleep for this script —
-# not the full busybox --install catalog. Invoked as:
+# default user. The image ships /bin/sh and only the busybox applets
+# docker-entrypoint.sh needs (sh, id, mktemp, rm; see the Dockerfile). This
+# script needs a few more (printenv, grep, cat, sleep) that the server never
+# uses, so the image does not carry them. Invoked as:
 #   docker run --rm --env-file buildargs.conf -e TARGET=postgresql \
 #     -v $PWD/docker/postgresql/verify.sh:/verify.sh:ro --entrypoint /bin/sh \
 #     <ref> /verify.sh
 #
-# CI's verify-image action only layers a busybox overlay onto a target when
-# /bin/sh is entirely absent — this image's /bin/sh works, so CI runs this
-# script directly against the shipped image with no overlay. Verify it the
-# same way locally; running it against a manually-added overlay instead
-# would mask a missing applet that CI would then fail on for real.
+# CI's verify-image action (pyck-ai/github-actions verify-image/run.sh) runs
+# it against the shipped image first and, when that fails, once more against
+# a derived image with busybox's /bin added. The check below makes the first
+# run stop with one line naming the missing tools instead of printing FAIL
+# lines for checks that never ran. Locally, add busybox the same way:
+#   printf 'FROM <ref>\nCOPY --from=busybox:musl /bin /bin\n' | docker build -q -
 
 fails=0
 ok()  { echo "ok   $*"; }
 bad() { echo "FAIL $*"; fails=$((fails + 1)); }
+
+# Tools this script calls beyond the entrypoint's applets. Without them every
+# check below would fail for the wrong reason, so stop at once; verify-image
+# then retries with busybox added.
+missing_tools=
+for t in printenv grep cat sleep; do
+	command -v "$t" >/dev/null 2>&1 || missing_tools="$missing_tools $t"
+done
+if [ -n "$missing_tools" ]; then
+	echo "skip: not in this image, needed only by verify.sh:$missing_tools"
+	exit 2
+fi
 
 check_user() {
 	if [ "$(id -u)" = "$1" ]; then ok "runs as uid $1"; else bad "runs as uid $(id -u), want $1"; fi
