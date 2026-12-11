@@ -74,21 +74,27 @@ concurrency:
 
 jobs:
   tidy:
-    uses: pyck-ai/github-actions/.github/workflows/tidy-ghcr.yml@7b71cf835a5b308e9135655820847c98f139ba0f # main 2026-12-10
+    uses: pyck-ai/github-actions/.github/workflows/tidy-ghcr.yml@9dd5556c85dc2b968130d1a4daa384ad12d0d713 # main 2026-12-11
     with:
       # Plain OR of two real booleans (never a `||` fallback on
       # `inputs.apply` itself) — see the module header's typing-hazard
       # comment.
       apply: ${{ github.event_name == 'schedule' || inputs.apply == true }}
-      budget: ${{ github.event_name == 'schedule' && '200' || inputs.budget }}
+      # 800 a night: about 1.5 times the mean inflow of 535 versions a
+      # day (2026-09-12 to 12-09), so a 1700 spike clears in about four
+      # nights. 800 deletions plus two listings stay inside two windows
+      # of the GITHUB_TOKEN limit of 1000 REST calls an hour.
+      budget: ${{ github.event_name == 'schedule' && '800' || inputs.budget }}
       package: ${{ inputs.package }}
-      # 510 is the alarm baseline for scheduled runs (roughly 3x the
-      # observed steady-state nightly deletion count, per ghcr-tidy's own
-      # default alarm multiple) — comfortably above normal churn while
-      # still catching a reachability bug suddenly marking most of a
-      # package unreachable. Empty on workflow_dispatch disables the
-      # alarm for that call unless the caller sets it explicitly.
-      baseline: ${{ github.event_name == 'schedule' && '510' || inputs.baseline }}
+      # The alarm aborts a scheduled run that plans more than 3 x this
+      # baseline (3000). With a budget of 800 the simulated planned count
+      # stayed under 1800 over 85 nights and under 2600 after one missed
+      # night, while a cutoff slip of about five days or a keepDays
+      # mistake (tens of thousands of versions) still trips it. 510 was
+      # sized for about 170 versions a night and latched once inflow
+      # rose. Empty on workflow_dispatch disables the alarm for that
+      # call unless the caller sets it explicitly.
+      baseline: ${{ github.event_name == 'schedule' && '1000' || inputs.baseline }}
       # AND of two real booleans (never `inputs.delete-broken-roots ||
       # ...`) — forced to `false` outright on `schedule`, matching this
       # repo's decision to never let an unattended run remediate broken
