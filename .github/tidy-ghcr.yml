@@ -50,6 +50,12 @@ packages:
   - match: baseimages/nginx
   - match: baseimages/static
   - match: baseimages/runner
+  # Built by every run like the images above but missing here until
+  # 2026-12-11, so about 70 versions a day collected untouched. Their tags
+  # today: postgresql `17` and `latest`, valkey and nats only `latest`.
+  - match: baseimages/postgresql
+  - match: baseimages/valkey
+  - match: baseimages/nats
 
   # Build cache: none of its tags carry a version token (agent-alpine,
   # aws, golang-debian, ...), so every one decomposes to an unversioned
