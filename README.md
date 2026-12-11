@@ -24,7 +24,7 @@ Default `USER` follows the image's role:
 
 | Role | Images | Default user | Nonroot escape hatch |
 |------|--------|---------------|-----------------------|
-| Build substrate / developer tooling | `base`, `golang`, `python`, `typescript`, `rover`, `agent`, `all-in-one` | `root` (uid 0) | `--user 1001` drops to the `nonroot` account; each image's tool dirs are nonroot-owned. `base` also ships `alpine-nonroot` and `debian-nonroot` tags with `USER 1001` set |
+| Build substrate / developer tooling | `base`, `golang`, `python`, `typescript`, `playwright`, `rover`, `agent`, `all-in-one` | `root` (uid 0) | `--user 1001` drops to the `nonroot` account; each image's tool dirs are nonroot-owned. `base` also ships `alpine-nonroot` and `debian-nonroot` tags with `USER 1001` set |
 | Runtime / deployment | `nginx` (101), `static` (1001), `postgresql` (1001), `valkey` (1001), `nats` (1001) | nonroot | `--user 0` elevates to root, e.g. to install packages or use the image as a build environment |
 
 Build-substrate images default to root so they work as GitHub Actions job containers: GHA runs steps as the image's `USER`, and steps routinely install packages (apt/apk) and write outside the workspace — the same reason the official `golang`/`python` images default to root. The `nonroot` account is uid/gid **1001** to match the uid our runners execute as ([`deployment/Dockerfile.runner`](https://github.com/pyck-ai/deployment/blob/main/Dockerfile.runner)), so the bind-mounted workspace stays writable and `actions/checkout` (git "dubious ownership"), `$GITHUB_ENV` and `$GITHUB_OUTPUT` keep working whenever an image does run as nonroot. Runtime images keep nonroot for deployment security. `WORKDIR` is `/app` for the images that use it; see each image's README for exceptions (`static` uses `/home/nonroot`).
@@ -43,6 +43,7 @@ Single-purpose tooling images, all bundled into `all-in-one`.
 |-------|-------------|
 | [`agent`](docker/agent/README.md) | Claude Code + opencode + pi coding-agent CLIs |
 | [`golang`](docker/golang/README.md) | Go toolchain + CI tools (delve, golangci-lint, gotestsum, go-arch-lint) |
+| [`playwright`](docker/playwright/README.md) | `typescript:debian` plus Chromium's libraries and the Playwright browser, for CI `container:` jobs; no Node.js (Debian only, published as `typescript:debian-playwright` tags, not part of `all-in-one`) |
 | [`python`](docker/python/README.md) | Python runtime with uv + Ruff |
 | [`rover`](docker/rover/README.md) | Apollo Rover CLI for schema registry and supergraph operations (Debian only) |
 | [`typescript`](docker/typescript/README.md) | TypeScript/JS runtime powered by Bun |
@@ -91,6 +92,7 @@ task build -- base              # alpine + debian base images
 task build -- base-alpine       # alpine base only
 task build -- golang            # both golang variants
 task build -- golang-debian     # Go debian only
+task build -- playwright        # typescript:debian + Playwright Chromium
 task build -- all-in-one        # all-in-one image (both variants)
 ```
 
@@ -153,6 +155,7 @@ graph LR
   base-debian --> typescript-debian["typescript:debian"]
   base-debian --> python-debian["python:debian"]
   base-debian --> rover
+  typescript-debian --> playwright-debian["typescript:debian-playwright"]
 
   base-alpine --> aio-alpine["all-in-one:alpine"]
   golang-alpine --> aio-alpine

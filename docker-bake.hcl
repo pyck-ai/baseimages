@@ -19,6 +19,7 @@ variable "NGINX_VERSION" {}
 variable "CLAUDE_VERSION" {}
 variable "OPENCODE_VERSION" {}
 variable "PI_VERSION" {}
+variable "PLAYWRIGHT_VERSION" {}
 variable "BUN_VERSION" {}
 variable "SHELLCHECK_VERSION" {}
 variable "MARKDOWNLINT_CLI2_VERSION" {}
@@ -72,7 +73,7 @@ target "_common" {
 group "default" {
   targets = [
     "base", "golang", "python", "typescript", "agent",
-    "rover", "all-in-one", "nginx", "static", "postgresql", "valkey", "nats",
+    "playwright", "rover", "all-in-one", "nginx", "static", "postgresql", "valkey", "nats",
   ]
 }
 
@@ -344,6 +345,36 @@ target "python-debian" {
   )
   cache-from = ["type=registry,ref=${REGISTRY}/buildcache:python-debian"]
   cache-to   = ["type=registry,ref=${REGISTRY}/buildcache:python-debian,mode=max"]
+}
+
+# ==============================================================================
+# PLAYWRIGHT
+# ==============================================================================
+
+group "playwright" {
+  targets = [
+    "playwright-debian",
+  ]
+}
+
+# typescript:debian plus Chromium's system libraries and the Playwright
+# Chromium of PLAYWRIGHT_VERSION, for CI `container:` jobs. Published as tags
+# of the existing, public `typescript` package, like the base -nonroot tags,
+# so no new GHCR package has to be made public by hand. Not folded into
+# all-in-one: size, and Playwright supports Debian only.
+target "playwright-debian" {
+  inherits = ["_common"]
+  context = "./docker/playwright"
+  dockerfile = "Dockerfile.debian"
+  contexts = {
+    "base" = "target:typescript-debian"
+  }
+  tags = [
+    "${REGISTRY}/typescript:debian-playwright",
+    "${REGISTRY}/typescript:debian-playwright-${PLAYWRIGHT_VERSION}",
+  ]
+  cache-from = ["type=registry,ref=${REGISTRY}/buildcache:playwright-debian"]
+  cache-to   = ["type=registry,ref=${REGISTRY}/buildcache:playwright-debian,mode=max"]
 }
 
 # ==============================================================================

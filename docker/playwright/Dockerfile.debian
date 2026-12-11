@@ -1,0 +1,50 @@
+# syntax=docker/dockerfile:1
+
+#===============================================================================
+# RESULT
+#===============================================================================
+
+# `base` is the typescript Debian image here (bun, nonroot uid 1001, root by
+# default), supplied by the bake target.
+FROM base
+USER root
+
+# Chromium for Playwright in CI `container:` jobs. A job must download nothing
+# at run time, and `playwright install --with-deps` runs apt-get, which the
+# hardened runner (no root in a job, no sudo) cannot do. So the system
+# libraries and the browser are baked in here, for the one PLAYWRIGHT_VERSION
+# of buildargs.conf.
+#
+# There is no Node.js in this image. Bun runs the Playwright CLI (`bunx`) and
+# the consumers' scripts. `node` is a link to bun, as in all-in-one, so a
+# script or a package.json command that calls `node` keeps working.
+RUN ln -s /usr/local/bin/bun /usr/local/bin/node
+
+# The libraries come from `playwright install-deps chromium`, not from a list
+# kept here: it is Playwright's own list for this version, it knows Debian's
+# t64 package names and it moves with PLAYWRIGHT_VERSION. It runs
+# `apt-get update` and installs with --no-install-recommends itself.
+#
+# Browsers are keyed by revision, which Playwright ties to its version. A
+# consumer must lock the very same playwright version (an exact pin, not ^).
+# Then `playwright install chromium` finds the revision and does nothing. On
+# another version it downloads that revision into /ms-playwright, which is why
+# uid 1001 owns the directory: root-owned, even a matching `install` fails
+# with EACCES on /ms-playwright/__dirlock. Without an install step, a mismatch
+# fails with "Executable doesn't exist".
+#
+# Playwright starts Chromium with --no-sandbox unless a test asks for
+# chromiumSandbox, and the browser archives carry no chrome-sandbox file, so
+# no setuid helper is needed or added.
+ARG PLAYWRIGHT_VERSION
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN --mount=type=cache,id=apt-cache,target=/var/cache/apt/,sharing=locked\
+    --mount=type=cache,id=apt-listscache,target=/var/lib/apt/lists/,sharing=locked\
+    export HOME=/tmp BUN_INSTALL_CACHE_DIR=/tmp/bun-cache &&\
+    bunx playwright@${PLAYWRIGHT_VERSION} install-deps chromium &&\
+    bunx playwright@${PLAYWRIGHT_VERSION} install chromium &&\
+    echo "${PLAYWRIGHT_VERSION}" > /ms-playwright/.playwright-version &&\
+    chown -R nonroot:nonroot /ms-playwright &&\
+    rm -rf /tmp/* /tmp/.[!.]*
+
+WORKDIR /app

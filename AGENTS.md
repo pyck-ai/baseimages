@@ -6,6 +6,7 @@ Images fall into a few kinds:
 
 - **`base`** — a hardened Alpine + Debian foundation with common tooling. Other images **may** build on it, but single-purpose images are not required to; `base` is an option, not a mandatory parent.
 - **Developer tooling** — single-purpose language toolchains, package managers, and coding-agent CLIs (`golang`, `typescript`, `python`, `rover`, `agent`). These are bundled together into the [`all-in-one`](docker/all-in-one/README.md) image.
+- **`playwright`** — `typescript:debian` plus Chromium's libraries and the Playwright browser, for CI `container:` jobs. It is published as tags of the existing `typescript` GHCR package (`typescript:debian-playwright`), so no new package has to be made public by hand, and it is **not** bundled into `all-in-one` (a job image, Debian only).
 - **`all-in-one`** — the complete developer-tooling set in one image, intended for local development, **not** for CI (size and attack surface).
 - **Runtime / deployment images** — `nginx` (web server) and `static` (scratch base for static binaries). These run or serve an application rather than build one; they are consumed standalone and are **intentionally excluded from `all-in-one`**. Do not wire them into it.
 
