@@ -152,6 +152,8 @@ group "base" {
   targets = [
     "base-alpine",
     "base-debian",
+    "base-alpine-nonroot",
+    "base-debian-nonroot",
   ]
 }
 
@@ -177,6 +179,33 @@ target "base-debian" {
   ]
   cache-from = ["type=registry,ref=${REGISTRY}/buildcache:debian"]
   cache-to   = ["type=registry,ref=${REGISTRY}/buildcache:debian,mode=max"]
+}
+
+# The same images with USER 1001, for GitHub Actions `container:` jobs that
+# must not run as root. Tags of the existing `base` package, so they are
+# public like every other tag of it.
+target "base-alpine-nonroot" {
+  inherits = ["_common"]
+  context = "./docker/base"
+  dockerfile = "Dockerfile.nonroot"
+  contexts = {
+    "base" = "target:base-alpine"
+  }
+  tags = ["${REGISTRY}/base:alpine-nonroot"]
+  cache-from = ["type=registry,ref=${REGISTRY}/buildcache:alpine-nonroot"]
+  cache-to   = ["type=registry,ref=${REGISTRY}/buildcache:alpine-nonroot,mode=max"]
+}
+
+target "base-debian-nonroot" {
+  inherits = ["_common"]
+  context = "./docker/base"
+  dockerfile = "Dockerfile.nonroot"
+  contexts = {
+    "base" = "target:base-debian"
+  }
+  tags = ["${REGISTRY}/base:debian-nonroot"]
+  cache-from = ["type=registry,ref=${REGISTRY}/buildcache:debian-nonroot"]
+  cache-to   = ["type=registry,ref=${REGISTRY}/buildcache:debian-nonroot,mode=max"]
 }
 
 # ==============================================================================

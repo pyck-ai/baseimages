@@ -24,7 +24,7 @@ Default `USER` follows the image's role:
 
 | Role | Images | Default user | Nonroot escape hatch |
 |------|--------|---------------|-----------------------|
-| Build substrate / developer tooling | `base`, `golang`, `python`, `typescript`, `rover`, `agent`, `all-in-one` | `root` (uid 0) | `--user 1001` drops to the `nonroot` account; each image's tool dirs are nonroot-owned |
+| Build substrate / developer tooling | `base`, `golang`, `python`, `typescript`, `rover`, `agent`, `all-in-one` | `root` (uid 0) | `--user 1001` drops to the `nonroot` account; each image's tool dirs are nonroot-owned. `base` also ships `alpine-nonroot` and `debian-nonroot` tags with `USER 1001` set |
 | Runtime / deployment | `nginx` (101), `static` (1001), `postgresql` (1001), `valkey` (1001), `nats` (1001) | nonroot | `--user 0` elevates to root, e.g. to install packages or use the image as a build environment |
 
 Build-substrate images default to root so they work as GitHub Actions job containers: GHA runs steps as the image's `USER`, and steps routinely install packages (apt/apk) and write outside the workspace — the same reason the official `golang`/`python` images default to root. The `nonroot` account is uid/gid **1001** to match the uid our runners execute as ([`deployment/Dockerfile.runner`](https://github.com/pyck-ai/deployment/blob/main/Dockerfile.runner)), so the bind-mounted workspace stays writable and `actions/checkout` (git "dubious ownership"), `$GITHUB_ENV` and `$GITHUB_OUTPUT` keep working whenever an image does run as nonroot. Runtime images keep nonroot for deployment security. `WORKDIR` is `/app` for the images that use it; see each image's README for exceptions (`static` uses `/home/nonroot`).
@@ -33,7 +33,7 @@ Build-substrate images default to root so they work as GitHub Actions job contai
 
 | Image | Description |
 |-------|-------------|
-| [`base`](docker/base/README.md) | Hardened Alpine + Debian foundation with common tooling; an optional base for the other images |
+| [`base`](docker/base/README.md) | Hardened Alpine + Debian foundation with common tooling; an optional base for the other images. Tags `alpine-nonroot` and `debian-nonroot` default to uid 1001 |
 
 ### Developer tooling
 
@@ -138,6 +138,9 @@ graph LR
   base-alpine["base:alpine"]
   base-debian["base:debian"]
   nginx-base["nginxinc/nginx-unprivileged"]
+
+  base-alpine --> base-alpine-nonroot["base:alpine-nonroot"]
+  base-debian --> base-debian-nonroot["base:debian-nonroot"]
 
   base-alpine --> static
   base-alpine --> golang-alpine["golang:alpine"]

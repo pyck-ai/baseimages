@@ -4,6 +4,7 @@
 #   docker run --rm --env-file buildargs.conf -e TARGET=base-alpine \
 #     -v $PWD/docker/base/verify.sh:/verify.sh:ro --entrypoint /bin/sh <ref> /verify.sh
 #
+# TARGET is base-alpine, base-debian, or either with a -nonroot suffix.
 # Every buildargs.conf key is in the environment, so versions are plain "$VARS".
 
 fails=0
@@ -62,12 +63,28 @@ check_writable_as() {
     done
 }
 
-check_user 0
-check_workdir /app
+case "$TARGET" in
+    *-nonroot)
+        # The -nonroot variants already run as nonroot, so /app is checked
+        # directly; `su` needs root.
+        check_user 1001
+        check_workdir /app
+        if mkdir -p /app/.verify && rmdir /app/.verify; then ok "writable: /app"; else bad "not writable: /app"; fi
+        if [ "$(id -un)" = nonroot ] && [ -d "$HOME" ] && [ "$HOME" = /home/nonroot ]; then
+            ok "user nonroot has home $HOME"
+        else
+            bad "user $(id -un) has home '$HOME', want nonroot with /home/nonroot"
+        fi
+        ;;
+    *)
+        check_user 0
+        check_workdir /app
 
-# /app is the documented working directory, so it must be writable under the
-# nonroot uid, not just the root default.
-check_writable_as nonroot /app
+        # /app is the documented working directory, so it must be writable under the
+        # nonroot uid, not just the root default.
+        check_writable_as nonroot /app
+        ;;
+esac
 
 # Shell, VCS and the archive/search tooling every downstream image relies on.
 check_cmd bash git curl wget jq rg rsync rclone tar unzip zip xz zstd gpg make gcc file gawk patch ssh age dig ping nc openssl psql sqlite3
@@ -92,7 +109,7 @@ check_version "watchexec --version"           "watchexec $WATCHEXEC_VERSION"
 check_file /usr/local/sbin/download.sh
 
 case "$TARGET" in
-    *-debian) check_env DEBIAN_FRONTEND noninteractive ;;
+    base-debian*) check_env DEBIAN_FRONTEND noninteractive ;;
 esac
 
 # Bind-mounted repositories are owned by the host user, not by nonroot, so git

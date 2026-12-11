@@ -29,6 +29,15 @@ Current versions are pinned in [`buildargs.conf`](../../buildargs.conf) (`ALPINE
 | `base:debian` | Most recent Debian build |
 | `base:debian-<release>` | Debian release name this build was made from |
 
+### Nonroot tags
+
+The same images with `USER 1001` as the default user, for GitHub Actions `container:` jobs and other places that must not run as root. They add nothing else (built from `Dockerfile.nonroot` on top of the root image). Same package, so public like the rest.
+
+| Tag | Description |
+|-----|-------------|
+| `base:alpine-nonroot` | `base:alpine` with `USER 1001` |
+| `base:debian-nonroot` | `base:debian` with `USER 1001` |
+
 ## What is included
 
 Both variants provide the same set of tools and conventions so downstream images can be written identically regardless of which distro they target. CA certificates are refreshed via `update-ca-certificates`, the timezone is set to UTC, `download.sh` is installed at `/usr/local/sbin/download.sh` (a checksum-verified binary download helper used by all downstream images to install third-party tools), and `git config --system --add safe.directory "*"` is set so git works inside any bind-mounted repository regardless of file ownership.
@@ -96,7 +105,7 @@ Both variants provide the same set of tools and conventions so downstream images
 
 **Build image, not a hardened runtime base** — if you `FROM` this for a deployment image, set `USER` in your final stage (same as the official `golang`/`python` images).
 
-Runs as **root (uid 0) by default**. A `nonroot` account (uid/gid 1001, matching the uid our GitHub Actions runners execute as, so bind-mounted workspaces stay writable) still exists, and `/app` is nonroot-owned, so `--user 1001` drops privileges cleanly. `WORKDIR` is `/app`.
+Runs as **root (uid 0) by default**. A `nonroot` account (uid/gid 1001, matching the uid our GitHub Actions runners execute as, so bind-mounted workspaces stay writable) still exists, and `/app` is nonroot-owned, so `--user 1001` drops privileges cleanly. `WORKDIR` is `/app`. The `-nonroot` tags (see "Nonroot tags") default to that account: user `nonroot`, uid/gid 1001, home `/home/nonroot`, declared as `USER 1001`.
 
 ## Usage
 
@@ -116,10 +125,17 @@ Run unprivileged instead of the root default:
 docker run --rm --user 1001 ghcr.io/pyck-ai/baseimages/base:alpine id
 ```
 
+Or use a `-nonroot` tag, which sets the user in the image itself:
+
+```sh
+docker run --rm ghcr.io/pyck-ai/baseimages/base:debian-nonroot id
+```
+
 ## Build
 
 ```sh
 task build -- base          # build both alpine and debian
 task build -- base-alpine   # alpine only
 task build -- base-debian   # debian only
+task build -- base-alpine-nonroot base-debian-nonroot   # the -nonroot tags (build their root bases too)
 ```

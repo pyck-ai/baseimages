@@ -1,0 +1,10 @@
+# syntax=docker/dockerfile:1
+
+# The base image with nothing changed but its default user. `base` is the
+# distro-specific image a bake target supplies as the named context, so one
+# file serves both the Alpine and the Debian variant.
+FROM base
+
+# Numeric, matching the nonroot uid/gid 1001 that base creates (and our
+# runners execute as). /app, the inherited WORKDIR, is nonroot-owned.
+USER 1001
