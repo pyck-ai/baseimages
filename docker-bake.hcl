@@ -59,6 +59,14 @@ target "_common" {
     "linux/amd64",
     "linux/arm64",
   ]
+  # No provenance attestation. buildx attaches one by default, and it holds
+  # the build's start and end time, so every build, even of unchanged
+  # sources, pushed a new attestation manifest and index per platform: about
+  # 389 of the 518 GHCR versions a day (2026-12-11). Nothing reads them: no
+  # cluster admission policy, no code in pyck-ai, no digest pin. Each pushed
+  # platform image is now a plain manifest, which build-image's publish step
+  # accepts.
+  attest = ["type=provenance,disabled=true"]
 }
 
 group "default" {
