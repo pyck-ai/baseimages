@@ -25,7 +25,8 @@ Current versions are defined in [`buildargs.conf`](../../buildargs.conf).
 | File | Destination | Purpose |
 |------|-------------|---------|
 | `nginx.conf` | `/etc/nginx/nginx.conf` | Main nginx config — temp paths in `/tmp`, JSON + plain access logs, OTel module loaded, gzip enabled |
-| `conf.d/default.conf` | `/etc/nginx/conf.d/default.conf` | SPA server block — listens on 8080, security headers, static asset caching, SPA fallback routing |
+| `conf.d/default.conf` | `/etc/nginx/conf.d/default.conf` | SPA server block — listens on 8080, static asset caching, SPA fallback routing |
+| `conf.d/00-security-headers.conf` | `/etc/nginx/conf.d/00-security-headers.conf` | Default security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`), all with `always` (see "Security headers") |
 | `conf.d/otel.conf` | `/etc/nginx/conf.d/otel.conf` | OpenTelemetry config — exporter endpoint, trace sampling |
 | `index.html` | `/app/index.html` | Placeholder page shown when no SPA is mounted |
 
@@ -38,6 +39,27 @@ Current versions are defined in [`buildargs.conf`](../../buildargs.conf).
 ### OpenTelemetry
 
 The OTel module (`ngx_otel_module.so`) is loaded but tracing is off by default (`otel_trace off`). To enable, configure an OTel Collector endpoint in `conf.d/otel.conf` or provide your own override and set `otel_trace on`.
+
+### Security headers
+
+Every response, including `/health`, `/static/` and the SPA fallback, carries:
+
+| Header | Value |
+|--------|-------|
+| `X-Frame-Options` | `SAMEORIGIN` |
+| `X-Content-Type-Options` | `nosniff` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+
+The defaults are in `conf.d/00-security-headers.conf`, at `http` level. nginx does not inherit `add_header` into a location that sets its own (such as the `Cache-Control` locations), so `nginx.conf` sets `add_header_inherit merge;` in the `http` block before it includes `conf.d/` (nginx 1.29.3 or later). No `Content-Security-Policy` is set; that is the app's decision.
+
+To add headers, put a file named `conf.d/<NN>-<name>.conf` in `/etc/nginx/conf.d/`, for example `50-csp.conf`. `add_header_inherit merge` makes its headers reach every location. Files load in alphabetical order.
+
+```dockerfile
+FROM ghcr.io/pyck-ai/baseimages/nginx:latest
+COPY csp.conf /etc/nginx/conf.d/50-csp.conf   # add_header Content-Security-Policy "frame-ancestors 'self'" always;
+```
+
+To change or switch off the defaults, replace `00-security-headers.conf`: mount or `COPY` a file of the same name, or an empty one.
 
 ### Default user
 
