@@ -10,6 +10,8 @@ EXPOSE 8080
 USER root
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY conf.d/ /etc/nginx/conf.d/
+COPY snippets/ /etc/nginx/snippets/
+RUN mkdir -p /etc/nginx/snippets/headers.d
 
 USER nginx
 WORKDIR /app

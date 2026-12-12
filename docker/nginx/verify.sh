@@ -45,7 +45,7 @@ serves_placeholder_page() {
 
 check_user 101
 check_workdir /app
-check_file /etc/nginx/nginx.conf /etc/nginx/conf.d/default.conf /etc/nginx/conf.d/otel.conf /app/index.html
+check_file /etc/nginx/nginx.conf /etc/nginx/conf.d/default.conf /etc/nginx/conf.d/otel.conf /etc/nginx/snippets/security-headers.conf /etc/nginx/snippets/headers.d /app/index.html
 
 if nginx -t; then
     ok "shipped nginx.conf parses (nginx -t)"
