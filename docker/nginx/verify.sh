@@ -1,6 +1,6 @@
 #!/bin/sh
 # Verifies the assembled nginx image, run INSIDE the image as its default
-# user (nginx, uid 101 — nginxinc/nginx-unprivileged). Invoked as:
+# user (nonroot, uid 1001). Invoked as:
 #   docker run --rm --env-file buildargs.conf -e TARGET=nginx \
 #     -v $PWD/docker/nginx/verify.sh:/verify.sh:ro --entrypoint /bin/sh <ref> /verify.sh
 #
@@ -43,7 +43,17 @@ serves_placeholder_page() {
     return 1
 }
 
-check_user 101
+check_user 1001
+check_gid() {
+    if [ "$(id -g)" = "$1" ]; then ok "runs as gid $1"; else bad "runs as gid $(id -g), want $1"; fi
+}
+check_gid 1001
+if [ "$(id -u nginx 2>/dev/null)" = 1001 ]; then ok "nginx is uid 1001"; else bad "id -u nginx is not 1001"; fi
+if [ "$(getent group nginx | cut -d: -f3)" = 1001 ]; then ok "group nginx is gid 1001"; else bad "group nginx is not gid 1001"; fi
+if [ "$(getent passwd 1001 | cut -d: -f1)" = nonroot ]; then ok "uid 1001 is named nonroot"; else bad "uid 1001 is not named nonroot"; fi
+for p in /var/cache/nginx /etc/nginx /etc/nginx/conf.d /app; do
+    if [ -w "$p" ]; then ok "writable by uid 1001: $p"; else bad "not writable: $p"; fi
+done
 check_workdir /app
 check_file /etc/nginx/nginx.conf /etc/nginx/conf.d/default.conf /etc/nginx/conf.d/otel.conf /etc/nginx/conf.d/00-security-headers.conf /app/index.html
 

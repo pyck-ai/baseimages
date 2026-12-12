@@ -63,7 +63,7 @@ To change or switch off the defaults, replace `00-security-headers.conf`: mount 
 
 ### Default user
 
-Runs as `nginx` (the unprivileged user from the base image) by default. `WORKDIR` is `/app`. Run with `--user 0` for a root shell to install packages or use the image as a build environment (see the "Override the nginx config" example below, which does this via `USER root`/`USER nginx` in a derived Dockerfile).
+Runs as `nonroot` (uid/gid 1001, the org standard) by default; `USER` is the numeric `1001:1001` so kubelet `runAsNonRoot: true` can verify it. `nginx` is now another name for uid/gid 1001 (listed after `nonroot`, so `id` prints `nonroot`), so `USER nginx`, `chown nginx:nginx` and `--user nginx` keep working. Uid/gid 101 is no longer used and has no passwd entry; pods with `runAsUser: 101` still start, running with group 0. `/var/cache/nginx`, `/etc/nginx` and `/app` are owned by `1001:0` with group write kept, so arbitrary-uid platforms (group 0) still work. Pods that pin `runAsUser`/`fsGroup` 101 should move to 1001 to match. `WORKDIR` is `/app`. Run with `--user 0` for a root shell to install packages or use the image as a build environment (see the "Override the nginx config" example below, which does this via `USER root`/`USER 1001:1001` in a derived Dockerfile).
 
 ## Usage
 
@@ -88,7 +88,7 @@ docker run -p 8080:8080 -v ./dist:/app ghcr.io/pyck-ai/baseimages/nginx:latest
 FROM ghcr.io/pyck-ai/baseimages/nginx:latest
 USER root
 COPY my-site.conf /etc/nginx/conf.d/default.conf
-USER nginx
+USER 1001:1001
 ```
 
 Replace only `default.conf` — avoid replacing `nginx.conf` unless absolutely necessary, as it carries the temp-path and OTel setup.
