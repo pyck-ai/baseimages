@@ -88,7 +88,6 @@ See the [base README](../base/README.md) for the inherited base toolset and envi
 | `PATH` | prepends `/bun/bin:/usr/local/go/bin:/go/bin` | Global Bun-installed binaries, `go`, and Go-installed binaries on PATH |
 | `GOCACHE` | `/var/cache/go/` | Build cache |
 | `GOMODCACHE` | `/go/pkg/mod/` | Module cache |
-| `GOPROXY` | `https://go.pyck.cloud,direct` | Internal Go module proxy with fallback to direct |
 | `CGO_ENABLED` | `0` | Statically-linked builds by default; set to `1` explicitly for cgo |
 | `BUN_INSTALL` | `/bun` | Bun global install prefix |
 | `LD_PRELOAD` | `/usr/local/lib/claude_fix.so` | Alpine only: `posix_getdents` shim for Claude |

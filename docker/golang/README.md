@@ -62,7 +62,6 @@ All tools are present in both Alpine and Debian variants and support `linux/amd6
 | `PATH` | prepends `/usr/local/go/bin:/go/bin` | `go` and installed binaries on PATH |
 | `GOCACHE` | `/var/cache/go/` | Build cache; mount as a volume in CI |
 | `GOMODCACHE` | `/go/pkg/mod/` | Module cache; mount as a volume in CI |
-| `GOPROXY` | `https://go.pyck.cloud,direct` | Internal Go module proxy with fallback to direct |
 | `CGO_ENABLED` | `0` | Statically-linked builds by default; set to `1` explicitly for cgo |
 
 The Debian variant also inherits `DEBIAN_FRONTEND` from [base](../base/README.md).

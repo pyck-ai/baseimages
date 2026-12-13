@@ -76,9 +76,7 @@ ENV GOPATH=/go
 ENV PATH="/usr/local/go/bin:/go/bin:${PATH}"
 ENV GOCACHE=/var/cache/go/
 ENV GOMODCACHE=/go/pkg/mod/
-# Internal Go module proxy with fallback to direct. Mount GOCACHE and GOMODCACHE
-# as volumes in CI to persist across builds.
-ENV GOPROXY=https://go.pyck.cloud,direct
+# Mount GOCACHE and GOMODCACHE as volumes in CI to persist across builds.
 # All builds are statically linked by default; set CGO_ENABLED=1 explicitly if
 # you need cgo.
 ENV CGO_ENABLED=0

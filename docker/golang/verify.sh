@@ -55,7 +55,8 @@ check_workdir /app
 check_env GOPATH /go
 check_env GOCACHE /var/cache/go/
 check_env GOMODCACHE /go/pkg/mod/
-check_env GOPROXY "https://go.pyck.cloud,direct"
+# The image leaves GOPROXY unset, so Go uses its default and CI can set one.
+check_env GOPROXY ""
 check_env CGO_ENABLED 0
 
 if case "$PATH" in *"/usr/local/go/bin"*) true ;; *) false ;; esac; then
