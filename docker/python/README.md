@@ -75,7 +75,7 @@ The Debian variant also inherits `DEBIAN_FRONTEND` from [base](../base/README.md
 
 ### Default user
 
-**Build image, not a hardened runtime base** — if you `FROM` this for a deployment image, set `USER` in your final stage (same as the official `golang`/`python` images).
+**Build image, not a hardened runtime base**, if you `FROM` this for a deployment image, set `USER` in your final stage (same as the official `golang`/`python` images).
 
 Runs as **root (uid 0) by default**. A `nonroot` account (uid/gid 1001) still exists, and `/usr/local/python` is nonroot-owned, so `uv python install` of an additional version also works under `--user 1001`. `WORKDIR` is `/app`.
 

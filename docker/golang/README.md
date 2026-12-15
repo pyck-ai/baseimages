@@ -69,7 +69,7 @@ The Debian variant also inherits `DEBIAN_FRONTEND` from [base](../base/README.md
 
 ### Default user
 
-**Build image, not a hardened runtime base** — if you `FROM` this for a deployment image, set `USER` in your final stage (same as the official `golang`/`python` images).
+**Build image, not a hardened runtime base**, if you `FROM` this for a deployment image, set `USER` in your final stage (same as the official `golang`/`python` images).
 
 Runs as **root (uid 0) by default**. A `nonroot` account (uid/gid 1001) still exists, and `/go`, `/go/bin`, `/go/pkg/mod`, and `/var/cache/go` are all nonroot-owned, so `go build` and `go install` also work under `--user 1001`. `WORKDIR` is `/app`.
 

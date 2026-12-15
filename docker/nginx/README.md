@@ -4,7 +4,7 @@ A hardened, unprivileged nginx image pre-configured for serving Single Page Appl
 
 ## Based on
 
-[`nginxinc/nginx-unprivileged`](https://github.com/nginxinc/docker-nginx-unprivileged) — the official unprivileged nginx image, `-otel` variant (includes the OpenTelemetry module).
+[`nginxinc/nginx-unprivileged`](https://github.com/nginxinc/docker-nginx-unprivileged): the official unprivileged nginx image, `-otel` variant (includes the OpenTelemetry module).
 
 Current versions are defined in [`buildargs.conf`](../../buildargs.conf).
 
@@ -24,10 +24,10 @@ Current versions are defined in [`buildargs.conf`](../../buildargs.conf).
 
 | File | Destination | Purpose |
 |------|-------------|---------|
-| `nginx.conf` | `/etc/nginx/nginx.conf` | Main nginx config — temp paths in `/tmp`, JSON + plain access logs, OTel module loaded, gzip enabled |
-| `conf.d/default.conf` | `/etc/nginx/conf.d/default.conf` | SPA server block — listens on 8080, static asset caching, SPA fallback routing |
+| `nginx.conf` | `/etc/nginx/nginx.conf` | Main nginx config: temp paths in `/tmp`, JSON + plain access logs, OTel module loaded, gzip enabled |
+| `conf.d/default.conf` | `/etc/nginx/conf.d/default.conf` | SPA server block: listens on 8080, static asset caching, SPA fallback routing |
 | `conf.d/00-security-headers.conf` | `/etc/nginx/conf.d/00-security-headers.conf` | Default security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`), all with `always` (see "Security headers") |
-| `conf.d/otel.conf` | `/etc/nginx/conf.d/otel.conf` | OpenTelemetry config — exporter endpoint, trace sampling |
+| `conf.d/otel.conf` | `/etc/nginx/conf.d/otel.conf` | OpenTelemetry config: exporter endpoint, trace sampling |
 | `index.html` | `/app/index.html` | Placeholder page shown when no SPA is mounted |
 
 ### Ports
@@ -91,7 +91,7 @@ COPY my-site.conf /etc/nginx/conf.d/default.conf
 USER 1001:1001
 ```
 
-Replace only `default.conf` — avoid replacing `nginx.conf` unless absolutely necessary, as it carries the temp-path and OTel setup.
+Replace only `default.conf`: avoid replacing `nginx.conf` unless absolutely necessary, as it carries the temp-path and OTel setup.
 
 ## Build
 

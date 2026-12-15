@@ -1,13 +1,13 @@
 # Agent Image
 
-A container image bundling coding-agent CLIs — [Claude Code](https://claude.ai/code), [opencode](https://opencode.ai), and [pi](https://github.com/earendil-works/pi) — pre-installed and ready to run as autonomous agents in CI pipelines or developer tooling.
+A container image bundling coding-agent CLIs ([Claude Code](https://claude.ai/code), [opencode](https://opencode.ai), and [pi](https://github.com/earendil-works/pi)) pre-installed and ready to run as autonomous agents in CI pipelines or developer tooling.
 
 ## Variants
 
 | Variant | Tag | Based on |
 |---------|-----|----------|
-| Alpine | `agent:alpine` | our [base](../base/README.md) (Alpine) — musl Claude build with a `posix_getdents` compatibility shim, native musl opencode build |
-| Debian | `agent:debian` | our [base](../base/README.md) (Debian) — glibc Claude and opencode builds, no shim required |
+| Alpine | `agent:alpine` | our [base](../base/README.md) (Alpine): musl Claude build with a `posix_getdents` compatibility shim, native musl opencode build |
+| Debian | `agent:debian` | our [base](../base/README.md) (Debian): glibc Claude and opencode builds, no shim required |
 
 Both variants install the Bun runtime that powers pi (see [Bun runtime and Node compatibility](#bun-runtime-and-node-compatibility)). Current versions are defined in [`buildargs.conf`](../../buildargs.conf) (`CLAUDE_VERSION`, `OPENCODE_VERSION`, `PI_VERSION`, `BUN_VERSION`).
 
@@ -49,7 +49,7 @@ The official Claude Code binaries reference `posix_getdents`, a symbol not provi
 
 ### Bun runtime and Node compatibility
 
-pi is a JavaScript CLI installed with `bun add -g --ignore-scripts` into `/bun` (`BUN_INSTALL`), which places its binary on `PATH` at `/bun/bin/pi` (also symlinked to `/usr/local/bin/pi`). That binary is a `#!/usr/bin/env node` script, and the image ships no separate Node.js runtime — so `node` is symlinked to `bun`, which runs the script in Node-compatibility mode. Both variants use the same Bun build as the [`typescript`](../typescript/README.md) image.
+pi is a JavaScript CLI installed with `bun add -g --ignore-scripts` into `/bun` (`BUN_INSTALL`), which places its binary on `PATH` at `/bun/bin/pi` (also symlinked to `/usr/local/bin/pi`). That binary is a `#!/usr/bin/env node` script, and the image ships no separate Node.js runtime, so `node` is symlinked to `bun`, which runs the script in Node-compatibility mode. Both variants use the same Bun build as the [`typescript`](../typescript/README.md) image.
 
 ### Tools
 
@@ -73,7 +73,7 @@ The Debian variant also inherits `DEBIAN_FRONTEND` from [base](../base/README.md
 
 ### Default user
 
-**Build image, not a hardened runtime base** — if you `FROM` this for a deployment image, set `USER` in your final stage (same as the official `golang`/`python` images).
+**Build image, not a hardened runtime base**, if you `FROM` this for a deployment image, set `USER` in your final stage (same as the official `golang`/`python` images).
 
 Runs as **root (uid 0) by default**. A `nonroot` account (uid/gid 1001) still exists, and `/bun` is nonroot-owned, so `bun add -g` also works under `--user 1001`, landing the resulting binary on `PATH`. `WORKDIR` is `/app`.
 

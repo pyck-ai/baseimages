@@ -52,8 +52,8 @@ Both variants provide the same set of tools and conventions so downstream images
 | CA certificates | `ca-certificates` | `ca-certificates` | TLS trust store |
 | Core utils | `coreutils` | `coreutils` | GNU core utilities |
 | curl | `curl` | `curl` | HTTP client |
-| DNS lookup | `bind-tools` | `dnsutils` | dig/nslookup — Alpine ships `bind-tools`, Debian ships `dnsutils`; both provide the `dig` command |
-| fd | `fd` | `fd-find` | Fast file finder — Debian ships the binary as `fdfind`; the Dockerfile symlinks it to `fd`, so the command is `fd` on both variants |
+| DNS lookup | `bind-tools` | `dnsutils` | dig/nslookup: Alpine ships `bind-tools`, Debian ships `dnsutils`; both provide the `dig` command |
+| fd | `fd` | `fd-find` | Fast file finder: Debian ships the binary as `fdfind`; the Dockerfile symlinks it to `fd`, so the command is `fd` on both variants |
 | file | `file` | `file` | File type detection |
 | gawk | `gawk` | `gawk` | AWK implementation |
 | gcompat (glibc shim) | `gcompat`, `libgcc`, `libstdc++` | _(built in)_ | glibc compatibility for prebuilt binaries |
@@ -72,7 +72,7 @@ Both variants provide the same set of tools and conventions so downstream images
 | rclone | `rclone` | `rclone` | Cloud storage sync |
 | ripgrep | `ripgrep` | `ripgrep` | Fast recursive search |
 | rsync | `rsync` | `rsync` | File sync |
-| SQLite | `sqlite` | `sqlite3` | Local DB inspection — Alpine's package is named `sqlite` but Debian's is `sqlite3`; both provide the `sqlite3` command |
+| SQLite | `sqlite` | `sqlite3` | Local DB inspection: Alpine's package is named `sqlite` but Debian's is `sqlite3`; both provide the `sqlite3` command |
 | tar | `tar` | `tar` | Archive tool |
 | tzdata | `tzdata` | `tzdata` | Timezone database |
 | unzip | `unzip` | `unzip` | Zip extraction |
@@ -99,11 +99,11 @@ Both variants provide the same set of tools and conventions so downstream images
 
 | Variable | Value | Description |
 |----------|-------|--------------|
-| `DEBIAN_FRONTEND` | `noninteractive` | Debian only — suppresses interactive `apt-get`/`dpkg-reconfigure` prompts. Not set on Alpine. |
+| `DEBIAN_FRONTEND` | `noninteractive` | Debian only: suppresses interactive `apt-get`/`dpkg-reconfigure` prompts. Not set on Alpine. |
 
 ### Default user
 
-**Build image, not a hardened runtime base** — if you `FROM` this for a deployment image, set `USER` in your final stage (same as the official `golang`/`python` images).
+**Build image, not a hardened runtime base**, if you `FROM` this for a deployment image, set `USER` in your final stage (same as the official `golang`/`python` images).
 
 Runs as **root (uid 0) by default**. A `nonroot` account (uid/gid 1001, matching the uid our GitHub Actions runners execute as, so bind-mounted workspaces stay writable) still exists, and `/app` is nonroot-owned, so `--user 1001` drops privileges cleanly. `WORKDIR` is `/app`. The `-nonroot` tags (see "Nonroot tags") default to that account: user `nonroot`, uid/gid 1001, home `/home/nonroot`, declared as `USER 1001`.
 

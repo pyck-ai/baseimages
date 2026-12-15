@@ -4,25 +4,25 @@
 
 Images fall into a few kinds:
 
-- **`base`** — a hardened Alpine + Debian foundation with common tooling. Other images **may** build on it, but single-purpose images are not required to; `base` is an option, not a mandatory parent.
-- **Developer tooling** — single-purpose language toolchains, package managers, and coding-agent CLIs (`golang`, `typescript`, `python`, `rover`, `agent`). These are bundled together into the [`all-in-one`](docker/all-in-one/README.md) image.
-- **`playwright`** — `typescript:debian` plus Chromium's libraries and the Playwright browser, for CI `container:` jobs. It is published as tags of the existing `typescript` GHCR package (`typescript:debian-playwright`), so no new package has to be made public by hand, and it is **not** bundled into `all-in-one` (a job image, Debian only).
-- **`all-in-one`** — the complete developer-tooling set in one image, intended for local development, **not** for CI (size and attack surface).
-- **Runtime / deployment images** — `nginx` (web server) and `static` (scratch base for static binaries). These run or serve an application rather than build one; they are consumed standalone and are **intentionally excluded from `all-in-one`**. Do not wire them into it.
+- **`base`**: a hardened Alpine + Debian foundation with common tooling. Other images **may** build on it, but single-purpose images are not required to; `base` is an option, not a mandatory parent.
+- **Developer tooling**: single-purpose language toolchains, package managers, and coding-agent CLIs (`golang`, `typescript`, `python`, `rover`, `agent`). These are bundled together into the [`all-in-one`](docker/all-in-one/README.md) image.
+- **`playwright`**: `typescript:debian` plus Chromium's libraries and the Playwright browser, for CI `container:` jobs. It is published as tags of the existing `typescript` GHCR package (`typescript:debian-playwright`), so no new package has to be made public by hand, and it is **not** bundled into `all-in-one` (a job image, Debian only).
+- **`all-in-one`**: the complete developer-tooling set in one image, intended for local development, **not** for CI (size and attack surface).
+- **Runtime / deployment images**: `nginx` (web server) and `static` (scratch base for static binaries). These run or serve an application rather than build one; they are consumed standalone and are **intentionally excluded from `all-in-one`**. Do not wire them into it.
 
 The per-tool version tags of `all-in-one` (`<distro>-<tool>-<version>`, see its [README](docker/all-in-one/README.md#per-tool-version-tags)) exist so users can pin the image by the version of one tool they depend on. They are intended; never remove or collapse them.
 
-Whenever a developer-tooling image is added, removed, or renamed, adjust `all-in-one` to match — it must bundle every developer-tooling image, and only the runtime / deployment images above are exempt.
+Whenever a developer-tooling image is added, removed, or renamed, adjust `all-in-one` to match; it must bundle every developer-tooling image, and only the runtime / deployment images above are exempt.
 
 ## Default user
 
-Default `USER` follows the image's role: build-substrate or build-toolchain images (`base` + the developer-tooling set + `all-in-one`) default to **root** and keep a `nonroot` account (uid/gid 1001) reachable via `--user 1001` (`base` also publishes `alpine-nonroot` and `debian-nonroot` tags with `USER 1001` set); run-this-artifact (runtime/deploy) images (`nginx`, `static`) default to **nonroot**. New images must classify accordingly — see the root [`README.md`](README.md) "Conventions" section for the rationale (GitHub Actions job-container compatibility).
+Default `USER` follows the image's role: build-substrate or build-toolchain images (`base` + the developer-tooling set + `all-in-one`) default to **root** and keep a `nonroot` account (uid/gid 1001) reachable via `--user 1001` (`base` also publishes `alpine-nonroot` and `debian-nonroot` tags with `USER 1001` set); run-this-artifact (runtime/deploy) images (`nginx`, `static`) default to **nonroot**. New images must classify accordingly: see the root [`README.md`](README.md) "Conventions" section for the rationale (GitHub Actions job-container compatibility).
 
 ## README maintenance
 
 README files in this repository document what each Docker image contains. Keep them accurate and up to date.
 
-**After every change** — regardless of how small — check whether any README is affected and update it before finishing. This is a required final step, not optional cleanup.
+**After every change** (regardless of how small) check whether any README is affected and update it before finishing. This is a required final step, not optional cleanup.
 
 ### Rules
 
@@ -51,7 +51,7 @@ docker run --rm --env-file buildargs.conf -e TARGET=<bake target> \
 ```
 
 Every `KEY=VALUE` in `buildargs.conf` arrives as an env var, so a version check is
-literally `task --version | grep -qF "$TASKFILE_VERSION"` — no templating layer.
+literally `task --version | grep -qF "$TASKFILE_VERSION"`: no templating layer.
 `TARGET` holds the bake target name, so a directory serving two variants (e.g.
 `base-alpine`/`base-debian`) uses one script that branches on `$TARGET`. Because the
 script runs inside the container, `id -u`, `pwd`, `printenv` observe the image's real
@@ -63,7 +63,7 @@ CI runs `verify.sh` against the exact digest the build pushed, before any tag mo
 the build stage pushes every target **by digest with no tags**, the verify step
 resolves each target to `<repo>@<digest>` and pulls it, and a separate publish step
 applies the tags only after that passes. A failed check means the tags never move.
-**A target with no `verify.sh` is a hard failure, not a skip** — this is what
+**A target with no `verify.sh` is a hard failure, not a skip**; this is what
 guarantees a new image cannot ship unverified.
 
 `static` is `FROM scratch` and has no shell, so CI derives a throwaway image
@@ -73,7 +73,7 @@ curls `http://127.0.0.1:8080/` to prove it serves.
 
 This is not the same as `download.sh --verify`, which checks a tool inside the stage
 that installed it. A missing binary, a root-owned cache directory, or a typo'd `USER`
-all build green and only surface once the image is run — that class of bug is what
+all build green and only surface once the image is run; that class of bug is what
 `verify.sh` exists to catch.
 
 **When a Dockerfile changes**, update that image's `verify.sh`:
@@ -97,7 +97,7 @@ that only asserts a variable is set.
 - **WORKDIR**: the final working directory.
 - **Usage examples**: at least one practical example showing how to consume the image.
 
-Do not include specific version numbers pinned in `buildargs.conf` — those are managed by Renovate and will drift out of date. Reference `buildargs.conf` instead when describing current versions.
+Do not include specific version numbers pinned in `buildargs.conf`; those are managed by Renovate and will drift out of date. Reference `buildargs.conf` instead when describing current versions.
 
 ### What does NOT belong in the READMEs
 

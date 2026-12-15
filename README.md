@@ -2,10 +2,10 @@
 
 Hardened, multi-arch Docker base images for the pyck.ai platform. All images are published to `ghcr.io/pyck-ai/baseimages/` and support `linux/amd64` and `linux/arm64`.
 
-**Scope: base images only.** An image belongs here if it is a generic, reusable substrate that many projects build `FROM` or pull standalone, and does not belong here if it serves a single project or product. The dividing line is generic versus project-specific, not build-time versus runtime — `nginx` and `static` run an application rather than build one and still belong, because many projects consume them. Two kinds of image that do not:
+**Scope: base images only.** An image belongs here if it is a generic, reusable substrate that many projects build `FROM` or pull standalone, and does not belong here if it serves a single project or product. The dividing line is generic versus project-specific, not build-time versus runtime: `nginx` and `static` run an application rather than build one and still belong, because many projects consume them. Two kinds of image that do not:
 
 - **Standalone application images.** `flutter` was one; it moved to [`pyck-ai/flutter-rfw`](https://github.com/pyck-ai/flutter-rfw).
-- **GitHub Actions runner images.** Those live with the deployment tooling, in [`deployment/Dockerfile.runner`](https://github.com/pyck-ai/deployment/blob/main/Dockerfile.runner).
+- **GitHub Actions runner images.** Those are built from our deployment tooling, not from this repository.
 
 `docker-bake.hcl` is the source of truth for the registry: a target removed from it stops being built and is eventually cleaned out of GHCR, so a one-project image parked here does not survive on its own.
 
@@ -13,10 +13,10 @@ Hardened, multi-arch Docker base images for the pyck.ai platform. All images are
 
 The images fall into a few kinds:
 
-- **Base** — a hardened Alpine + Debian foundation with common tooling. Other images may build on it, but single-purpose images are not required to.
-- **Developer tooling** — single-purpose language toolchains, package managers, and coding-agent CLIs. Each targets one kind of project, and all are bundled into `all-in-one`.
-- **All-in-one** — the full developer-tooling set in one image, for local development where juggling many images isn't worth it. Not intended for CI (size and attack surface).
-- **Runtime & deployment** — single-purpose images that run or serve an application rather than build one. Consumed standalone and intentionally excluded from `all-in-one`.
+- **Base**: a hardened Alpine + Debian foundation with common tooling. Other images may build on it, but single-purpose images are not required to.
+- **Developer tooling**: single-purpose language toolchains, package managers, and coding-agent CLIs. Each targets one kind of project, and all are bundled into `all-in-one`.
+- **All-in-one**: the full developer-tooling set in one image, for local development where juggling many images isn't worth it. Not intended for CI (size and attack surface).
+- **Runtime & deployment**: single-purpose images that run or serve an application rather than build one. Consumed standalone and intentionally excluded from `all-in-one`.
 
 ### Conventions
 
@@ -27,7 +27,7 @@ Default `USER` follows the image's role:
 | Build substrate / developer tooling | `base`, `golang`, `python`, `typescript`, `playwright`, `rover`, `agent`, `all-in-one` | `root` (uid 0) | `--user 1001` drops to the `nonroot` account; each image's tool dirs are nonroot-owned. `base` also ships `alpine-nonroot` and `debian-nonroot` tags with `USER 1001` set |
 | Runtime / deployment | `nginx` (1001), `static` (1001), `postgresql` (1001), `valkey` (1001), `nats` (1001) | nonroot | `--user 0` elevates to root, e.g. to install packages or use the image as a build environment |
 
-Build-substrate images default to root so they work as GitHub Actions job containers: GHA runs steps as the image's `USER`, and steps routinely install packages (apt/apk) and write outside the workspace — the same reason the official `golang`/`python` images default to root. The `nonroot` account is uid/gid **1001** to match the uid our runners execute as ([`deployment/Dockerfile.runner`](https://github.com/pyck-ai/deployment/blob/main/Dockerfile.runner)), so the bind-mounted workspace stays writable and `actions/checkout` (git "dubious ownership"), `$GITHUB_ENV` and `$GITHUB_OUTPUT` keep working whenever an image does run as nonroot. Runtime images keep nonroot for deployment security. `WORKDIR` is `/app` for the images that use it; see each image's README for exceptions (`static` uses `/home/nonroot`).
+Build-substrate images default to root so they work as GitHub Actions job containers: GHA runs steps as the image's `USER`, and steps routinely install packages (apt/apk) and write outside the workspace; the same reason the official `golang`/`python` images default to root. The `nonroot` account is uid/gid **1001** to match the uid our runners execute as, so the bind-mounted workspace stays writable and `actions/checkout` (git "dubious ownership"), `$GITHUB_ENV` and `$GITHUB_OUTPUT` keep working whenever an image does run as nonroot. Runtime images keep nonroot for deployment security. `WORKDIR` is `/app` for the images that use it; see each image's README for exceptions (`static` uses `/home/nonroot`).
 
 ### Base
 
@@ -114,7 +114,7 @@ image build workflow ends in `build-success`.
 ## Verifying
 
 Each image directory ships a `verify.sh` (e.g. `docker/base/verify.sh`), run in CI, not
-locally, *inside* the assembled image — default user, `WORKDIR`, `ENV`, tool versions
+locally, *inside* the assembled image: default user, `WORKDIR`, `ENV`, tool versions
 against [`buildargs.conf`](buildargs.conf), directory writability, and a smoke test per
 image (`go build`, `bun add -g`, an HTTP request to nginx). It is distinct from
 `download.sh --verify`, which checks a tool inside the stage that installed it; bugs
@@ -133,7 +133,7 @@ Each component builds in a single `bake` invocation, so a shared dependency such
 
 ## Dependency graph
 
-The arrows show current build dependencies. Building on `base` is optional by design — a single-purpose image may start from any suitable upstream instead (e.g. `golang` also pulls the official `golang` toolchain image, `nginx` builds on `nginxinc/nginx-unprivileged`).
+The arrows show current build dependencies. Building on `base` is optional by design; a single-purpose image may start from any suitable upstream instead (e.g. `golang` also pulls the official `golang` toolchain image, `nginx` builds on `nginxinc/nginx-unprivileged`).
 
 ```mermaid
 graph LR

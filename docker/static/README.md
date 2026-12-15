@@ -14,7 +14,7 @@ A minimal `scratch`-based image for running statically-compiled binaries in prod
 
 ## What is included
 
-`static` ships **no installed tools** — it is a bare `scratch` image with no shell or package manager. It is published as a single multi-arch image (`static:latest`, amd64 + arm64), not as separate Alpine/Debian variants, so there is no per-variant tool coverage to list. The table below is the set of files provisioned into the image (sourced from the Alpine base):
+`static` ships **no installed tools**: it is a bare `scratch` image with no shell or package manager. It is published as a single multi-arch image (`static:latest`, amd64 + arm64), not as separate Alpine/Debian variants, so there is no per-variant tool coverage to list. The table below is the set of files provisioned into the image (sourced from the Alpine base):
 
 | Path | Source | Purpose |
 |------|--------|---------|
@@ -39,9 +39,9 @@ The sticky bit on `/tmp` cannot be set via a `COPY` or `RUN` in a scratch image,
 
 ### Default user
 
-Runs as `nonroot` (UID/GID 1001) by default, declared numerically as `USER 1001` — a scratch image has no `/etc/passwd` for a name to resolve against. `WORKDIR` is `/home/nonroot`.
+Runs as `nonroot` (UID/GID 1001) by default, declared numerically as `USER 1001`; a scratch image has no `/etc/passwd` for a name to resolve against. `WORKDIR` is `/home/nonroot`.
 
-`--user 0` can override the runtime uid to root, but since this is a scratch image with no shell or package manager, there is nothing to install — it only changes which uid the entrypoint binary runs as.
+`--user 0` can override the runtime uid to root, but since this is a scratch image with no shell or package manager, there is nothing to install; it only changes which uid the entrypoint binary runs as.
 
 ## Usage
 
