@@ -59,7 +59,7 @@ RUN update-ca-certificates
 COPY download.sh /usr/local/sbin/download.sh
 
 # uid/gid 1001 is load-bearing, not arbitrary: it matches the uid our GitHub
-# Actions runners execute as (pyck-ai/deployment Dockerfile.runner), so a
+# Actions runners execute as (our runner image), so a
 # bind-mounted job workspace stays writable and git does not reject it as
 # dubiously owned when an image runs as nonroot.
 RUN groupadd -g 1001 nonroot &&\
@@ -153,7 +153,7 @@ RUN --mount=type=cache,id=downloads,target=/var/cache/downloads,sharing=shared\
 
 # shellcheck lints shell scripts. Installed here instead of from the distro so
 # one version is on PATH in both variants and in every image built on base
-# (such as pyck-ai/github-runner). The release ships static binaries, so one
+# (such as our GitHub Actions runner image). The release ships static binaries, so one
 # archive serves Alpine (musl) and Debian. It has no checksums file, so the
 # checksum comes from the GitHub releases-by-tag API: each asset carries a
 # `digest` ("sha256:...") field, which --checksum-jq rewrites into a

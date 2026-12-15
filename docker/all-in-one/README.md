@@ -54,7 +54,7 @@ The Debian variant also tags by Rover version:
 
 ## What is included
 
-The complete developer-tooling set, each copied in from its dedicated image on top of the `base` image (`golang`, `typescript`, `agent`, `python`, and on Debian also `rover`) rather than inherited through a parent image. `rover` and `zizmor` are Debian-only, so they are the only tools absent from the Alpine variant. The CI checkers `ghalint`, `gitleaks` and `zizmor` are downloaded directly from their releases, because pyck-ai/github-runner builds on this image and its jobs run them in `task ci`.
+The complete developer-tooling set, each copied in from its dedicated image on top of the `base` image (`golang`, `typescript`, `agent`, `python`, and on Debian also `rover`) rather than inherited through a parent image. `rover` and `zizmor` are Debian-only, so they are the only tools absent from the Alpine variant. The CI checkers `ghalint`, `gitleaks` and `zizmor` are downloaded directly from their releases, because our GitHub Actions runner image builds on this image and its jobs run them in `task ci`.
 
 ### Tools
 
@@ -67,10 +67,10 @@ The complete developer-tooling set, each copied in from its dedicated image on t
 | [Claude Code](https://claude.ai/code) | `claude` | ✅ | ✅ | Binary copied from the `agent` image, `CLAUDE_VERSION` in `buildargs.conf` |
 | [opencode](https://opencode.ai) | `opencode` | ✅ | ✅ | Binary copied from the `agent` image, `OPENCODE_VERSION` in `buildargs.conf` |
 | [pi](https://github.com/earendil-works/pi) | `pi` | ✅ | ✅ | Its own `bun add -g` install (see [Notes](#notes)), `PI_VERSION` in `buildargs.conf` |
-| [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) | `markdownlint-cli2` | ✅ | ✅ | Its own `bun add -g` install like pi (see [Notes](#notes)), `MARKDOWNLINT_CLI2_VERSION` in `buildargs.conf`; lints Markdown, here because pyck-ai/github-runner builds on this image |
+| [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) | `markdownlint-cli2` | ✅ | ✅ | Its own `bun add -g` install like pi (see [Notes](#notes)), `MARKDOWNLINT_CLI2_VERSION` in `buildargs.conf`; lints Markdown, here because our GitHub Actions runner image builds on this image |
 | [Rover](https://www.apollographql.com/docs/rover/) | `rover` | ❌ ¹ | ✅ | Binary copied from the `rover` image, `ROVER_VERSION` in `buildargs.conf` |
 | [Python](https://www.python.org) (+ [uv](https://github.com/astral-sh/uv), [Ruff](https://github.com/astral-sh/ruff)) | `python`, `uv`, `uvx`, `ruff` | ✅ | ✅ | Copied from the `python` image, `PYTHON_VERSION` / `UV_VERSION` / `RUFF_VERSION` in `buildargs.conf` |
-| [ghalint](https://github.com/suzuki-shunsuke/ghalint) | `ghalint` | ✅ | ✅ | GitHub release, `GHALINT_VERSION` in `buildargs.conf`; checks GitHub Actions workflows, here because pyck-ai/github-runner builds on this image |
+| [ghalint](https://github.com/suzuki-shunsuke/ghalint) | `ghalint` | ✅ | ✅ | GitHub release, `GHALINT_VERSION` in `buildargs.conf`; checks GitHub Actions workflows, here because our GitHub Actions runner image builds on this image |
 | [gitleaks](https://github.com/gitleaks/gitleaks) | `gitleaks` | ✅ | ✅ | GitHub release, `GITLEAKS_VERSION` in `buildargs.conf`; scans for committed secrets, here for the same reason |
 | [zizmor](https://docs.zizmor.sh) | `zizmor` | ❌ ¹ | ✅ | GitHub release, `ZIZMOR_VERSION` in `buildargs.conf`; checks GitHub Actions workflows for security problems, here for the same reason |
 

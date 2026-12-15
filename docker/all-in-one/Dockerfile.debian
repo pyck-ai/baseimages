@@ -5,8 +5,8 @@
 #===============================================================================
 
 # The CI checkers that pyck-ai repositories run in `task ci` (ghalint,
-# gitleaks, zizmor). Here rather than fetched per CI run: pyck-ai/github-runner
-# builds on this image, so every runner job has them on PATH.
+# gitleaks, zizmor). Here rather than fetched per CI run: our GitHub Actions
+# runner image builds on this image, so every runner job has them on PATH.
 #
 # ghalint checks GitHub Actions workflows (timeouts, permissions, pinned
 # actions). A static Go binary, so one release archive serves Alpine and Debian.
@@ -122,8 +122,8 @@ USER root
 RUN ln -s /bun/bin/pi /usr/local/bin/
 
 # markdownlint-cli2 lints Markdown. Installed like pi (a Bun global install that
-# runs under the node symlink) so pyck-ai/github-runner, which builds on this
-# image, has it on PATH.
+# runs under the node symlink) so our GitHub Actions runner image, which builds
+# on this image, has it on PATH.
 ARG MARKDOWNLINT_CLI2_VERSION
 USER nonroot
 RUN bun add -g --ignore-scripts "markdownlint-cli2@${MARKDOWNLINT_CLI2_VERSION}" &&\
