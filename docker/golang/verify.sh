@@ -71,9 +71,10 @@ else
     bad "PATH contains /go/bin"
 fi
 
-check_cmd go gofmt dlv golangci-lint gotestsum go-arch-lint
+check_cmd go gofmt buf dlv golangci-lint gotestsum go-arch-lint
 
 check_version "go version"                              "go$GOLANG_VERSION"
+check_version "buf --version"                            "$BUF_VERSION"
 check_version "dlv version"                              "Version: $DELVE_VERSION"
 check_version "golangci-lint --version"                  "version $GOLANGCILINT_VERSION"
 check_version "gotestsum --version"                      "version v$GOTESTSUM_VERSION"

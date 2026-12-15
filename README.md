@@ -42,7 +42,7 @@ Single-purpose tooling images, all bundled into `all-in-one`.
 | Image | Description |
 |-------|-------------|
 | [`agent`](docker/agent/README.md) | Claude Code + opencode + pi coding-agent CLIs |
-| [`golang`](docker/golang/README.md) | Go toolchain + CI tools (delve, golangci-lint, gotestsum, go-arch-lint) |
+| [`golang`](docker/golang/README.md) | Go toolchain + CI tools (buf, delve, golangci-lint, gotestsum, go-arch-lint) |
 | [`playwright`](docker/playwright/README.md) | `typescript:debian` plus Chromium's libraries and the Playwright browser, for CI `container:` jobs; no Node.js (Debian only, published as `typescript:debian-playwright` tags, not part of `all-in-one`) |
 | [`python`](docker/python/README.md) | Python runtime with uv + Ruff |
 | [`rover`](docker/rover/README.md) | Apollo Rover CLI for schema registry and supergraph operations (Debian only) |

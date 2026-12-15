@@ -47,6 +47,7 @@ The Go toolchain is copied from the official `golang` image into `/usr/local/go`
 
 | Tool | Binary | Alpine | Debian | Source |
 |------|--------|--------|--------|--------|
+| [buf](https://github.com/bufbuild/buf) | `buf` | ✅ | ✅ | GitHub release, `BUF_VERSION` |
 | [Delve](https://github.com/go-delve/delve) | `dlv` | ✅ | ✅ | `go install`, `DELVE_VERSION` |
 | [go-arch-lint](https://github.com/fe3dback/go-arch-lint) | `go-arch-lint` | ✅ | ✅ | GitHub release, `GOARCHLINT_VERSION` |
 | [golangci-lint](https://github.com/golangci/golangci-lint) | `golangci-lint` | ✅ | ✅ | GitHub release, `GOLANGCILINT_VERSION` |

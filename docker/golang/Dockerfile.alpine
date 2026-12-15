@@ -22,6 +22,19 @@ RUN --mount=type=cache,id=go-build,target=/root/.cache/go-build,sharing=shared\
     CGO_ENABLED=0 GOBIN=/usr/local/bin go install github.com/go-delve/delve/cmd/dlv@v${DELVE_VERSION}\
     && dlv version | grep -qF "Version: ${DELVE_VERSION}"
 
+FROM base AS buf
+ARG TARGETPLATFORM TARGETARCH BUF_VERSION
+RUN --mount=type=cache,id=downloads,target=/var/cache/downloads,sharing=shared\
+    download.sh\
+    --var "version=${BUF_VERSION}"\
+    --platform-arch "linux/amd64=x86_64"\
+    --platform-arch "linux/arm64=aarch64"\
+    --url "https://github.com/bufbuild/buf/releases/download/v{version}/buf-Linux-{arch}.tar.gz"\
+    --checksum-url "https://github.com/bufbuild/buf/releases/download/v{version}/sha256.txt"\
+    --install-paths "buf/bin/buf"\
+    --install-to "/usr/local/bin/"\
+    --verify "buf --version | grep -qF '{version}'"
+
 FROM base AS goarchlint
 ARG TARGETPLATFORM TARGETARCH GOARCHLINT_VERSION
 RUN --mount=type=cache,id=downloads,target=/var/cache/downloads,sharing=shared\
@@ -79,6 +92,7 @@ ENV CGO_ENABLED=0
 COPY --from=golang /usr/local/go /usr/local/go
 RUN install -d -o nonroot -g nonroot /go /go/bin /go/pkg/mod /var/cache/go
 
+COPY --from=buf /usr/local/bin/buf /usr/local/bin/
 COPY --from=delve /usr/local/bin/dlv /usr/local/bin/
 COPY --from=goarchlint /usr/local/bin/go-arch-lint /usr/local/bin/
 COPY --from=golangcilint /usr/local/bin/golangci-lint /usr/local/bin/
