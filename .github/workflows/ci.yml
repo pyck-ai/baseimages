@@ -49,10 +49,24 @@ jobs:
         env:
           BUILDX_BUILDER: ci
 
+  # This repository is public: no private repository reference, no internal
+  # host or environment name in any tracked file.
+  public-check:
+    runs-on: [pyck-ai, firecracker, light]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pyck-ai/github-actions/public-check@881844ef3c5e45423c3da4a13da11bb8f2ca021e # u/michael/public-check 2026-12-16
+        with:
+          repo-visibility: public
+          token: ${{ github.token }}
+
   # The check the org ruleset requires. It lives in this file, not in a
   # reusable workflow, so its name stays `ci-success`.
   ci-success:
-    needs: [ci]
+    needs: [ci, public-check]
     if: always()
     permissions: {}
     runs-on: [pyck-ai, firecracker, light]
