@@ -61,6 +61,7 @@ jobs:
       - uses: pyck-ai/github-actions/public-check@881844ef3c5e45423c3da4a13da11bb8f2ca021e # u/michael/public-check 2026-12-16
         with:
           repo-visibility: public
+          allow-file: .github/public-check-allow.txt
           token: ${{ github.token }}
 
   # The check the org ruleset requires. It lives in this file, not in a

@@ -1,0 +1,4 @@
+# Private org preset repository that Renovate reads with the runner's token.
+# Temporary: remove when a planned simple .github/renovate.toml format
+# replaces renovate.json5.
+.github/renovate.json5 pyck-ai/renovate

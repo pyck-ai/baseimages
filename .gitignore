@@ -30,5 +30,6 @@
 !*.sh
 !*.yaml
 !*.yml
+!.github/public-check-allow.txt
 
 !docker/static/tmp.tar
