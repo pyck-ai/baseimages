@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pyck-ai/github-actions/public-check@881844ef3c5e45423c3da4a13da11bb8f2ca021e # u/michael/public-check 2026-12-16
+      - uses: pyck-ai/github-actions/public-check@d1fe166582d2968a9cbc0f3bec9f7e18e7f354b1 # main 2026-12-16
         with:
           repo-visibility: public
           allow-file: .github/public-check-allow.txt
