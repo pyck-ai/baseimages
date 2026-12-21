@@ -40,7 +40,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: pyck-ai/github-actions/.github/workflows/build-image.yml@fb6e391d75c10d511af2bfa8b95bde987285d160 # main 2026-11-05
+    uses: pyck-ai/github-actions/.github/workflows/build-image.yml@fb6e391d75c10d511af2bfa8b95bde987285d160 # main
     with:
       # Registry + namespace the bake file resolves build args against and
       # pushes to; this repo publishes to ghcr.io/pyck-ai/baseimages.
@@ -65,6 +65,6 @@ jobs:
     permissions: {}
     runs-on: [pyck-ai, firecracker, light]
     steps:
-      - uses: pyck-ai/github-actions/gate@5c7e27fd0a33a79314a433d00992a8d6e6e3264c # main 2026-10-21
+      - uses: pyck-ai/github-actions/gate@5c7e27fd0a33a79314a433d00992a8d6e6e3264c # main
         with:
           needs: ${{ toJSON(needs) }}
