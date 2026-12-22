@@ -74,7 +74,7 @@ concurrency:
 
 jobs:
   tidy:
-    uses: pyck-ai/github-actions/.github/workflows/tidy-ghcr.yml@7be35d1ba549c5729b8d7750e476e6fb906f69c8 # main
+    uses: pyck-ai/github-actions/.github/workflows/tidy-ghcr.yml@10fe8bbed744e7b6c9c7b628159200c960b83ee7 # main
     with:
       # Plain OR of two real booleans (never a `||` fallback on
       # `inputs.apply` itself) — see the module header's typing-hazard
