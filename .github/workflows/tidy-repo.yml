@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   tidy-repo:
-    uses: pyck-ai/github-actions/.github/workflows/tidy-repo.yml@bd1a6a8b1e773b0cc4c5299198eed85ed4524378 # main
+    uses: pyck-ai/github-actions/.github/workflows/tidy-repo.yml@e22936cc3c82db6d641b572396978d942c704798 # main
     permissions:
       actions: write # required to delete workflow runs and caches
       pull-requests: write # required to label/close issues and PRs
