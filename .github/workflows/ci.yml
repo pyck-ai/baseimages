@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pyck-ai/github-actions/public-check@e22936cc3c82db6d641b572396978d942c704798 # main
+      - uses: pyck-ai/github-actions/public-check@2e90c1e8783cacd0fcbd600a86f642a4c57537af # main
         with:
           repo-visibility: public
           allow-file: .github/public-check-allow.txt
@@ -72,6 +72,6 @@ jobs:
     permissions: {}
     runs-on: [pyck-ai, firecracker, light]
     steps:
-      - uses: pyck-ai/github-actions/gate@e22936cc3c82db6d641b572396978d942c704798 # main
+      - uses: pyck-ai/github-actions/gate@2e90c1e8783cacd0fcbd600a86f642a4c57537af # main
         with:
           needs: ${{ toJSON(needs) }}
